@@ -47,6 +47,7 @@ public class CentralFormApplicationController implements CentralFormApplicationA
     @Override
     public void updateFormApplicationNote(Long formId, Long applicationId,
             PrincipalDetails principalDetails, UpdateFormApplicationNoteRequest request) {
-        facadeCentralFormApplicationService.updateNote(request.toCommand(applicationId));
+        User user = principalDetails.getUser();
+        facadeCentralFormApplicationService.updateNote(request.toCommand(formId, applicationId, user));
     }
 }

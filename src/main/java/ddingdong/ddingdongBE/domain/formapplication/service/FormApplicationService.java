@@ -11,9 +11,9 @@ public interface FormApplicationService {
 
     FormApplication create(FormApplication formApplication);
 
-    FormApplication getById(Long applicationId);
+    FormApplication getByIdAndFormId(Long applicationId, Long formId);
 
-    List<FormApplication> getAllById(List<Long> applicationIds);
+    List<FormApplication> getAllByIdsAndFormId(List<Long> applicationIds, Long formId);
 
     List<FormApplication> getAllFinalPassedByFormId(Long formId);
 

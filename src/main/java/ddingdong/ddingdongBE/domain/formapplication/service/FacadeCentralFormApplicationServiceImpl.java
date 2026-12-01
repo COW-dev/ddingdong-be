@@ -62,7 +62,7 @@ public class FacadeCentralFormApplicationServiceImpl implements
         Club club = clubService.getByUserId(user.getId());
         Form form = formService.getById(formId);
         validateAuthority(club, form);
-        FormApplication formApplication = formApplicationService.getById(applicationId);
+        FormApplication formApplication = formApplicationService.getByIdAndFormId(applicationId, formId);
         List<FormAnswer> formAnswers = formAnswerService.getAllByApplication(formApplication);
         List<FormFieldAnswerListQuery> formFieldAnswerListQueries = formAnswers.stream()
                 .map(this::buildFormFieldAnswerQuery)
@@ -73,15 +73,22 @@ public class FacadeCentralFormApplicationServiceImpl implements
     @Transactional
     @Override
     public void updateStatus(UpdateFormApplicationStatusCommand command) {
-        List<FormApplication> formApplications = formApplicationService.getAllById(
-                command.applicationIds());
+        Club club = clubService.getByUserId(command.user().getId());
+        Form form = formService.getById(command.formId());
+        validateAuthority(club, form);
+        List<FormApplication> formApplications = formApplicationService.getAllByIdsAndFormId(
+                command.applicationIds(), command.formId());
         formApplications.forEach(formApplication -> formApplication.updateStatus(command.status()));
     }
 
     @Transactional
     @Override
     public void updateNote(UpdateFormApplicationNoteCommand command) {
-        FormApplication formApplication = formApplicationService.getById(command.applicationId());
+        Club club = clubService.getByUserId(command.user().getId());
+        Form form = formService.getById(command.formId());
+        validateAuthority(club, form);
+        FormApplication formApplication = formApplicationService.getByIdAndFormId(
+                command.applicationId(), command.formId());
         formApplication.updateNote(command.note());
     }
 
