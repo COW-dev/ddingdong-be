@@ -1,5 +1,6 @@
 package ddingdong.ddingdongBE.domain.formapplication.controller;
 
+import ddingdong.ddingdongBE.analytics.service.AnalyticsActorResolver;
 import ddingdong.ddingdongBE.auth.PrincipalDetails;
 import ddingdong.ddingdongBE.domain.formapplication.controller.dto.request.UpdateFormApplicationNoteRequest;
 import ddingdong.ddingdongBE.domain.formapplication.controller.dto.request.UpdateFormApplicationStatusRequest;
@@ -18,6 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class CentralFormApplicationController implements CentralFormApplicationApi {
 
     private final FacadeCentralFormApplicationService facadeCentralFormApplicationService;
+    private final AnalyticsActorResolver analyticsActorResolver;
 
     @Override
     public MyAllFormApplicationsResponse getAllFormApplication(Long formId,
@@ -41,7 +43,8 @@ public class CentralFormApplicationController implements CentralFormApplicationA
     public void updateFormApplicationStatus(Long formId, PrincipalDetails principalDetails,
             UpdateFormApplicationStatusRequest request) {
         User user = principalDetails.getUser();
-        facadeCentralFormApplicationService.updateStatus(request.toCommand(formId, user));
+        Long actorClubId = analyticsActorResolver.findClubId(user.getId()).orElse(null);
+        facadeCentralFormApplicationService.updateStatus(request.toCommand(formId, user, actorClubId));
     }
 
     @Override

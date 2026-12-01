@@ -1,5 +1,6 @@
 package ddingdong.ddingdongBE.domain.formapplication.controller.dto.request;
 
+import ddingdong.ddingdongBE.analytics.service.dto.DeviceIdentity;
 import ddingdong.ddingdongBE.domain.formapplication.entity.FormApplicationStatus;
 import ddingdong.ddingdongBE.domain.formapplication.service.dto.command.CreateFormApplicationCommand;
 import ddingdong.ddingdongBE.domain.formapplication.service.dto.command.CreateFormApplicationCommand.CreateFormAnswerCommand;
@@ -52,7 +53,7 @@ public record CreateFormApplicationRequest(
         }
     }
 
-    public CreateFormApplicationCommand toCommand(Long formId) {
+    public CreateFormApplicationCommand toCommand(Long formId, DeviceIdentity deviceIdentity) {
         List<CreateFormAnswerCommand> createFormAnswerCommands = formAnswers.stream()
                 .map(CreateFormAnswerRequest::toCommand)
                 .toList();
@@ -65,6 +66,7 @@ public record CreateFormApplicationRequest(
                 .phoneNumber(phoneNumber)
                 .status(FormApplicationStatus.SUBMITTED)
                 .formAnswerCommands(createFormAnswerCommands)
+                .deviceIdentity(deviceIdentity)
                 .build();
     }
 

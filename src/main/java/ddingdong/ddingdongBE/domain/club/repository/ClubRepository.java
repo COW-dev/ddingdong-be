@@ -16,6 +16,9 @@ public interface ClubRepository extends JpaRepository<Club, Long> {
 
     Optional<Club> findByUserId(Long userId);
 
+    @Query("select club.id from Club club where club.user.id = :userId")
+    List<Long> findIdsByUserId(@Param("userId") Long userId);
+
     @EntityGraph(attributePaths = {"clubMembers"})
     Optional<Club> findEntityGraphByUserId(Long userId);
 

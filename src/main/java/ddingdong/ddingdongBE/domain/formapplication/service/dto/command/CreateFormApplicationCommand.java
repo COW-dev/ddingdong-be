@@ -1,5 +1,6 @@
 package ddingdong.ddingdongBE.domain.formapplication.service.dto.command;
 
+import ddingdong.ddingdongBE.analytics.service.dto.DeviceIdentity;
 import ddingdong.ddingdongBE.domain.form.entity.Form;
 import ddingdong.ddingdongBE.domain.form.entity.FormField;
 import ddingdong.ddingdongBE.domain.formapplication.entity.FormAnswer;
@@ -17,7 +18,8 @@ public record CreateFormApplicationCommand(
         String email,
         String phoneNumber,
         FormApplicationStatus status,
-        List<CreateFormAnswerCommand> formAnswerCommands
+        List<CreateFormAnswerCommand> formAnswerCommands,
+        DeviceIdentity deviceIdentity
 ) {
 
     @Builder

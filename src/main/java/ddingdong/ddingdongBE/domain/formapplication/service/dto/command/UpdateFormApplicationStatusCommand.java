@@ -11,7 +11,8 @@ public record UpdateFormApplicationStatusCommand(
         Long formId,
         List<Long> applicationIds,
         FormApplicationStatus status,
-        User user
+        User user,
+        Long actorClubId
 ) {
 
 }
