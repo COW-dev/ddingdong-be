@@ -62,9 +62,14 @@ class EmailSendHistoryTest {
     @Test
     void trySend_from_sending() {
         // given
-        emailSendHistory = EmailSendHistory.createPending(formApplication, formEmailSendHistory);
-        emailSendHistory.trySend(); // PENDING -> SENDING
-        LocalDateTime firstSentAt = emailSendHistory.getSentAt();
+        LocalDateTime previousSentAt = LocalDateTime.now().minusMinutes(1);
+        emailSendHistory = EmailSendHistory.builder()
+                .formApplication(formApplication)
+                .formEmailSendHistory(formEmailSendHistory)
+                .status(SENDING)
+                .retryCount(0)
+                .sentAt(previousSentAt)
+                .build();
 
         // when
         emailSendHistory.trySend(); // SENDING -> SENDING (retry)
@@ -72,7 +77,7 @@ class EmailSendHistoryTest {
         // then
         assertThat(emailSendHistory.getStatus()).isEqualTo(SENDING);
         assertThat(emailSendHistory.getRetryCount()).isEqualTo(1);
-        assertThat(emailSendHistory.getSentAt()).isAfter(firstSentAt);
+        assertThat(emailSendHistory.getSentAt()).isAfter(previousSentAt);
     }
 
     @DisplayName("여러 번 재시도할 때마다 재시도 횟수가 증가한다")
