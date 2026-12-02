@@ -88,15 +88,24 @@ public class CentralFormController implements CentralFormApi {
     }
 
     @Override
-    public MultipleFieldStatisticsResponse getMultipleFieldStatistics(Long fieldId) {
+    public MultipleFieldStatisticsResponse getMultipleFieldStatistics(
+            Long fieldId,
+            PrincipalDetails principalDetails
+    ) {
+        User user = principalDetails.getUser();
         MultipleFieldStatisticsQuery query = facadeCentralFormService.getMultipleFieldStatistics(
-                fieldId);
+                user, fieldId);
         return MultipleFieldStatisticsResponse.from(query);
     }
 
     @Override
-    public SingleFieldStatisticsResponse getTextFieldStatistics(Long fieldId) {
-        SingleFieldStatisticsQuery query = facadeCentralFormService.getTextFieldStatistics(fieldId);
+    public SingleFieldStatisticsResponse getTextFieldStatistics(
+            Long fieldId,
+            PrincipalDetails principalDetails
+    ) {
+        User user = principalDetails.getUser();
+        SingleFieldStatisticsQuery query = facadeCentralFormService.getTextFieldStatistics(user,
+                fieldId);
         return SingleFieldStatisticsResponse.from(query);
     }
 
@@ -127,23 +136,36 @@ public class CentralFormController implements CentralFormApi {
     }
 
     @Override
-    public EmailSendCountResponse getEmailSendCount(Long formEmailSendHistoryId) {
+    public EmailSendCountResponse getEmailSendCount(
+            Long formEmailSendHistoryId,
+            PrincipalDetails principalDetails
+    ) {
+        User user = principalDetails.getUser();
         EmailSendCountQuery query = facadeCentralFormService.getEmailSendCountByFormEmailSendHistoryId(
-                formEmailSendHistoryId);
+                user, formEmailSendHistoryId);
         return EmailSendCountResponse.from(query);
     }
 
     @Override
-    public EmailSendStatusOverviewResponse getEmailSendStatusOverview(Long formId) {
+    public EmailSendStatusOverviewResponse getEmailSendStatusOverview(
+            Long formId,
+            PrincipalDetails principalDetails
+    ) {
+        User user = principalDetails.getUser();
         EmailSendStatusOverviewQuery query = facadeCentralFormService.getEmailSendStatusOverviewByFormId(
-                formId);
+                user, formId);
         return EmailSendStatusOverviewResponse.from(query);
     }
 
     @Override
-    public EmailSendStatusResponse getEmailSendStatus(Long formId, String status) {
+    public EmailSendStatusResponse getEmailSendStatus(
+            Long formId,
+            String status,
+            PrincipalDetails principalDetails
+    ) {
+        User user = principalDetails.getUser();
         EmailSendStatusQuery query = facadeCentralFormService.getEmailSendStatusByFormIdAndFormApplicationStatus(
-                formId, status);
+                user, formId, status);
         return EmailSendStatusResponse.from(query);
     }
 

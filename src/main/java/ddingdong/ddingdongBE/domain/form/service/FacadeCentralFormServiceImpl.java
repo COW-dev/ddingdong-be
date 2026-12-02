@@ -112,6 +112,7 @@ public class FacadeCentralFormServiceImpl implements FacadeCentralFormService {
                 command.formId());
 
         Form originform = formService.getById(command.formId());
+        validateEqualsClub(club, originform);
         Form updateForm = command.toEntity();
         originform.update(updateForm);
 
@@ -165,8 +166,9 @@ public class FacadeCentralFormServiceImpl implements FacadeCentralFormService {
     }
 
     @Override
-    public MultipleFieldStatisticsQuery getMultipleFieldStatistics(Long fieldId) {
+    public MultipleFieldStatisticsQuery getMultipleFieldStatistics(User user, Long fieldId) {
         FormField formField = formFieldService.getById(fieldId);
+        validateEqualsClub(clubService.getByUserId(user.getId()), formField.getForm());
         if (!formField.isMultipleChoice()) {
             throw new InvalidFieldTypeException();
         }
@@ -204,8 +206,9 @@ public class FacadeCentralFormServiceImpl implements FacadeCentralFormService {
     }
 
     @Override
-    public SingleFieldStatisticsQuery getTextFieldStatistics(Long fieldId) {
+    public SingleFieldStatisticsQuery getTextFieldStatistics(User user, Long fieldId) {
         FormField formField = formFieldService.getById(fieldId);
+        validateEqualsClub(clubService.getByUserId(user.getId()), formField.getForm());
         if (!formField.isTextType()) {
             throw new InvalidFieldTypeException();
         }
@@ -265,10 +268,11 @@ public class FacadeCentralFormServiceImpl implements FacadeCentralFormService {
     }
 
     @Override
-    public EmailSendCountQuery getEmailSendCountByFormEmailSendHistoryId(
+    public EmailSendCountQuery getEmailSendCountByFormEmailSendHistoryId(User user,
             Long formEmailSendHistoryId) {
         FormEmailSendHistory formEmailSendHistory = formEmailSendHistoryService.getById(
                 formEmailSendHistoryId);
+        validateEqualsClub(clubService.getByUserId(user.getId()), formEmailSendHistory.getForm());
         EmailSendHistories emailSendHistories = emailSendHistoryService.getAllByFormEmailSendHistoryId(
                 formEmailSendHistory.getId());
 
@@ -280,8 +284,9 @@ public class FacadeCentralFormServiceImpl implements FacadeCentralFormService {
     }
 
     @Override
-    public EmailSendStatusQuery getEmailSendStatusByFormIdAndFormApplicationStatus(Long formId,
-            String status) {
+    public EmailSendStatusQuery getEmailSendStatusByFormIdAndFormApplicationStatus(User user,
+            Long formId, String status) {
+        validateEqualsClub(clubService.getByUserId(user.getId()), formService.getById(formId));
         FormApplicationStatus formApplicationStatus = FormApplicationStatus.findStatus(status);
 
         if (formApplicationStatus == FormApplicationStatus.SUBMITTED) {
@@ -343,7 +348,8 @@ public class FacadeCentralFormServiceImpl implements FacadeCentralFormService {
     }
 
     @Override
-    public EmailSendStatusOverviewQuery getEmailSendStatusOverviewByFormId(Long formId) {
+    public EmailSendStatusOverviewQuery getEmailSendStatusOverviewByFormId(User user, Long formId) {
+        validateEqualsClub(clubService.getByUserId(user.getId()), formService.getById(formId));
         List<EmailSendHistory> latestHistoriesPerApplication =
                 emailSendHistoryService.getLatestPerApplicationByFormIdAndStatuses(
                         formId, FormApplicationStatus.APPLICATION_RESULT_STATUSES);

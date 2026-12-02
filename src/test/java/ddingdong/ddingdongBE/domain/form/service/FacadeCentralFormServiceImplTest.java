@@ -260,7 +260,7 @@ class FacadeCentralFormServiceImplTest extends TestContainerSupport {
 
         // when
         EmailSendCountQuery result = facadeCentralFormService.getEmailSendCountByFormEmailSendHistoryId(
-                savedFormEmailSendHistory.getId());
+                savedUser, savedFormEmailSendHistory.getId());
 
         // then
         assertThat(result.totalCount()).isEqualTo(3);
@@ -287,7 +287,7 @@ class FacadeCentralFormServiceImplTest extends TestContainerSupport {
 
         // when
         EmailSendCountQuery result = facadeCentralFormService.getEmailSendCountByFormEmailSendHistoryId(
-                savedFormEmailSendHistory.getId());
+                savedUser, savedFormEmailSendHistory.getId());
 
         // then
         assertThat(result.totalCount()).isEqualTo(0);
@@ -530,7 +530,7 @@ class FacadeCentralFormServiceImplTest extends TestContainerSupport {
 
         // when
         EmailSendStatusQuery result = facadeCentralFormService.getEmailSendStatusByFormIdAndFormApplicationStatus(
-                savedForm.getId(), FormApplicationStatus.FIRST_PASS.name());
+                savedUser, savedForm.getId(), FormApplicationStatus.FIRST_PASS.name());
 
         // then
         assertThat(result.emailSendStatusInfoQueries()).hasSize(2);
@@ -567,7 +567,7 @@ class FacadeCentralFormServiceImplTest extends TestContainerSupport {
 
         // when
         EmailSendStatusQuery result = facadeCentralFormService.getEmailSendStatusByFormIdAndFormApplicationStatus(
-                savedForm.getId(), FormApplicationStatus.FINAL_PASS.name());
+                savedUser, savedForm.getId(), FormApplicationStatus.FINAL_PASS.name());
 
         // then
         assertThat(result.emailSendStatusInfoQueries()).hasSize(1);
@@ -589,7 +589,7 @@ class FacadeCentralFormServiceImplTest extends TestContainerSupport {
 
         // when
         EmailSendStatusQuery result = facadeCentralFormService.getEmailSendStatusByFormIdAndFormApplicationStatus(
-                savedForm.getId(), FormApplicationStatus.FIRST_PASS.name());
+                savedUser, savedForm.getId(), FormApplicationStatus.FIRST_PASS.name());
 
         // then
         assertThat(result.emailSendStatusInfoQueries()).isEmpty();
@@ -633,7 +633,7 @@ class FacadeCentralFormServiceImplTest extends TestContainerSupport {
 
         // when
         EmailSendStatusOverviewQuery result =
-                facadeCentralFormService.getEmailSendStatusOverviewByFormId(savedForm.getId());
+                facadeCentralFormService.getEmailSendStatusOverviewByFormId(savedUser, savedForm.getId());
 
         // then
         EmailSendStatusOverviewInfoQuery firstPassOverview =
@@ -684,7 +684,7 @@ class FacadeCentralFormServiceImplTest extends TestContainerSupport {
 
         // when
         EmailSendStatusOverviewQuery result =
-                facadeCentralFormService.getEmailSendStatusOverviewByFormId(savedForm.getId());
+                facadeCentralFormService.getEmailSendStatusOverviewByFormId(savedUser, savedForm.getId());
 
         // then
         EmailSendStatusOverviewQuery.EmailSendStatusOverviewInfoQuery firstPassOverview =
@@ -737,7 +737,7 @@ class FacadeCentralFormServiceImplTest extends TestContainerSupport {
 
         // when
         EmailSendStatusOverviewQuery result =
-                facadeCentralFormService.getEmailSendStatusOverviewByFormId(savedForm.getId());
+                facadeCentralFormService.getEmailSendStatusOverviewByFormId(savedUser, savedForm.getId());
 
         // then: 재전송 배치(2건)가 아닌 전체 5명의 누적 현황으로 집계돼야 한다
         EmailSendStatusOverviewInfoQuery finalPassOverview =
@@ -782,7 +782,7 @@ class FacadeCentralFormServiceImplTest extends TestContainerSupport {
 
         // when
         EmailSendStatusOverviewQuery result =
-                facadeCentralFormService.getEmailSendStatusOverviewByFormId(savedForm.getId());
+                facadeCentralFormService.getEmailSendStatusOverviewByFormId(savedUser, savedForm.getId());
 
         // then: 3번째 배치(최종 성공)가 지원자의 최신 상태
         EmailSendStatusOverviewInfoQuery firstPassOverview =
@@ -813,7 +813,7 @@ class FacadeCentralFormServiceImplTest extends TestContainerSupport {
 
         // when
         EmailSendStatusOverviewQuery result =
-                facadeCentralFormService.getEmailSendStatusOverviewByFormId(savedForm.getId());
+                facadeCentralFormService.getEmailSendStatusOverviewByFormId(savedUser, savedForm.getId());
 
         // then
         EmailSendStatusOverviewInfoQuery finalPassOverview =
@@ -858,7 +858,7 @@ class FacadeCentralFormServiceImplTest extends TestContainerSupport {
 
         // when
         EmailSendStatusOverviewQuery result =
-                facadeCentralFormService.getEmailSendStatusOverviewByFormId(savedForm.getId());
+                facadeCentralFormService.getEmailSendStatusOverviewByFormId(savedUser, savedForm.getId());
 
         // then
         EmailSendStatusOverviewInfoQuery firstPassOverview =
@@ -915,7 +915,7 @@ class FacadeCentralFormServiceImplTest extends TestContainerSupport {
 
         // when: 재전송 중에 overview API 호출
         EmailSendStatusOverviewQuery result =
-                facadeCentralFormService.getEmailSendStatusOverviewByFormId(savedForm.getId());
+                facadeCentralFormService.getEmailSendStatusOverviewByFormId(savedUser, savedForm.getId());
 
         // then: PENDING은 무시되고 초기 발송 결과(성공 3, 실패 2)가 그대로 유지된다
         EmailSendStatusOverviewInfoQuery finalPassOverview =
@@ -961,7 +961,7 @@ class FacadeCentralFormServiceImplTest extends TestContainerSupport {
 
         // when
         EmailSendStatusOverviewQuery result =
-                facadeCentralFormService.getEmailSendStatusOverviewByFormId(savedForm.getId());
+                facadeCentralFormService.getEmailSendStatusOverviewByFormId(savedUser, savedForm.getId());
 
         // then
         EmailSendStatusOverviewQuery.EmailSendStatusOverviewInfoQuery firstPassOverview =

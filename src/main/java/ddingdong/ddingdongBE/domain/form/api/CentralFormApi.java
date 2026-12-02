@@ -109,7 +109,10 @@ public interface CentralFormApi {
     @ResponseStatus(HttpStatus.OK)
     @SecurityRequirement(name = "AccessToken")
     @GetMapping("/my/forms/statistics/multiple-choice")
-    MultipleFieldStatisticsResponse getMultipleFieldStatistics(@RequestParam Long fieldId);
+    MultipleFieldStatisticsResponse getMultipleFieldStatistics(
+            @RequestParam Long fieldId,
+            @AuthenticationPrincipal PrincipalDetails principalDetails
+    );
 
     @Operation(summary = "동아리 폼지 통계 주관식 상세조회 API")
     @ApiResponse(responseCode = "200", description = "동아리 폼지 통계 주관식 상세조회 성공",
@@ -117,7 +120,10 @@ public interface CentralFormApi {
     @ResponseStatus(HttpStatus.OK)
     @SecurityRequirement(name = "AccessToken")
     @GetMapping("/my/forms/statistics/text")
-    SingleFieldStatisticsResponse getTextFieldStatistics(@RequestParam Long fieldId);
+    SingleFieldStatisticsResponse getTextFieldStatistics(
+            @RequestParam Long fieldId,
+            @AuthenticationPrincipal PrincipalDetails principalDetails
+    );
 
     @Operation(summary = "동아리 최종 합격 지원자 동아리원 명단 등록API",
             description = "mode=APPEND(기본값): 기존 동아리원을 유지하고 합격자를 추가합니다. 이미 같은 학번의 동아리원이 있으면 추가하지 않습니다.\n"
@@ -161,7 +167,8 @@ public interface CentralFormApi {
     @SecurityRequirement(name = "AccessToken")
     @GetMapping("/my/forms/emails/{formEmailSendHistoryId}/counts")
     EmailSendCountResponse getEmailSendCount(
-            @PathVariable("formEmailSendHistoryId") Long formEmailSendHistoryId
+            @PathVariable("formEmailSendHistoryId") Long formEmailSendHistoryId,
+            @AuthenticationPrincipal PrincipalDetails principalDetails
     );
 
     @Operation(summary = "이메일 전송 현황 전체조회 API")
@@ -171,7 +178,8 @@ public interface CentralFormApi {
     @SecurityRequirement(name = "AccessToken")
     @GetMapping("/my/forms/{formId}/emails/status/overview")
     EmailSendStatusOverviewResponse getEmailSendStatusOverview(
-            @PathVariable("formId") Long formId
+            @PathVariable("formId") Long formId,
+            @AuthenticationPrincipal PrincipalDetails principalDetails
     );
 
     @Operation(summary = "이메일 전송 현황 상세조회 API")
@@ -182,7 +190,8 @@ public interface CentralFormApi {
     @GetMapping("/my/forms/{formId}/emails/status")
     EmailSendStatusResponse getEmailSendStatus(
             @PathVariable("formId") Long formId,
-            @RequestParam("status") String status
+            @RequestParam("status") String status,
+            @AuthenticationPrincipal PrincipalDetails principalDetails
     );
 
     @Operation(summary = "동아리 지원 결과 상태별 이메일 재전송 API")
