@@ -1,11 +1,13 @@
 package ddingdong.ddingdongBE.domain.fixzone.service;
 
+import ddingdong.ddingdongBE.common.exception.FixZoneException.FixZoneAccessDeniedException;
 import ddingdong.ddingdongBE.domain.club.entity.Club;
 import ddingdong.ddingdongBE.domain.club.service.ClubService;
 import ddingdong.ddingdongBE.domain.filemetadata.entity.DomainType;
 import ddingdong.ddingdongBE.domain.filemetadata.service.FileMetaDataService;
 import ddingdong.ddingdongBE.domain.filemetadata.service.dto.FileMetaDataIdOrderDto;
 import ddingdong.ddingdongBE.domain.fixzone.entity.FixZone;
+import ddingdong.ddingdongBE.domain.user.entity.User;
 import ddingdong.ddingdongBE.domain.fixzone.service.dto.command.CreateFixZoneCommand;
 import ddingdong.ddingdongBE.domain.fixzone.service.dto.command.UpdateFixZoneCommand;
 import ddingdong.ddingdongBE.domain.fixzone.service.dto.query.CentralFixZoneQuery;
@@ -57,8 +59,11 @@ public class FacadeCentralFixZoneServiceImpl implements FacadeCentralFixZoneServ
     }
 
     @Override
-    public CentralFixZoneQuery getFixZone(Long fixZoneId) {
+    public CentralFixZoneQuery getFixZone(User user, Long fixZoneId) {
         FixZone fixZone = fixZoneService.getById(fixZoneId);
+        if (!user.isAdmin()) {
+            validateFixZoneOwner(user.getId(), fixZone);
+        }
         Club club = fixZone.getClub();
         List<UploadedFileUrlAndNameWithOrderQuery> imageUrlQueries = fileMetaDataService
                 .getCoupledAllByDomainTypeAndEntityId(DomainType.FIX_ZONE_IMAGE, fixZoneId)
@@ -80,6 +85,7 @@ public class FacadeCentralFixZoneServiceImpl implements FacadeCentralFixZoneServ
     @Transactional
     public Long update(UpdateFixZoneCommand command) {
         FixZone fixZone = fixZoneService.getById(command.fixZoneId());
+        validateFixZoneOwner(command.userId(), fixZone);
         fixZone.update(command.toEntity());
         List<FileMetaDataIdOrderDto> imageFileMetaDataIdOrderDtos = command.imageInfos().stream()
                 .map(imageInfo -> FileMetaDataIdOrderDto.of(imageInfo.imageId(), imageInfo.order()))
@@ -90,8 +96,17 @@ public class FacadeCentralFixZoneServiceImpl implements FacadeCentralFixZoneServ
 
     @Override
     @Transactional
-    public void delete(Long fixZoneId) {
+    public void delete(Long userId, Long fixZoneId) {
+        FixZone fixZone = fixZoneService.getById(fixZoneId);
+        validateFixZoneOwner(userId, fixZone);
         fixZoneService.delete(fixZoneId);
         fileMetaDataService.updateStatusToDelete(DomainType.FIX_ZONE_IMAGE, fixZoneId);
+    }
+
+    private void validateFixZoneOwner(Long userId, FixZone fixZone) {
+        Club club = clubService.getByUserId(userId);
+        if (!fixZone.isOwnedBy(club)) {
+            throw new FixZoneAccessDeniedException();
+        }
     }
 }

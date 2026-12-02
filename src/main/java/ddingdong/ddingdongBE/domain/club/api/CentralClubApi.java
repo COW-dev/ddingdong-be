@@ -129,5 +129,6 @@ public interface CentralClubApi {
     @SecurityRequirement(name = "AccessToken")
     @PatchMapping("/club-members/{clubMemberId}")
     void updateClubMembers(@PathVariable("clubMemberId") Long clubMemberId,
-                           @RequestBody @Valid UpdateClubMemberRequest request);
+                           @RequestBody @Valid UpdateClubMemberRequest request,
+                           @AuthenticationPrincipal PrincipalDetails principalDetails);
 }

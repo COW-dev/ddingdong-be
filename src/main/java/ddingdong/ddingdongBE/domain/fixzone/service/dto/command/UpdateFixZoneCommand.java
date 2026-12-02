@@ -4,6 +4,7 @@ import ddingdong.ddingdongBE.domain.fixzone.entity.FixZone;
 import java.util.List;
 
 public record UpdateFixZoneCommand(
+        Long userId,
         Long fixZoneId,
         String title,
         String content,

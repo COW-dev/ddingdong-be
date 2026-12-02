@@ -37,8 +37,9 @@ public record UpdateClubMemberRequest(
         String department
 ) {
 
-    public UpdateClubMemberCommand toCommand(Long clubMemberId) {
+    public UpdateClubMemberCommand toCommand(Long userId, Long clubMemberId) {
         return UpdateClubMemberCommand.builder()
+                .userId(userId)
                 .clubMemberId(clubMemberId)
                 .name(name)
                 .studentNumber(studentNumber)

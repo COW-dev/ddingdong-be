@@ -28,8 +28,9 @@ public class ClubFixZoneController implements ClubFixZoneApi {
     }
 
     @Override
-    public CentralFixZoneResponse getFixZoneDetail(Long id) {
-        CentralFixZoneQuery query = facadeCentralFixZoneServiceImpl.getFixZone(id);
+    public CentralFixZoneResponse getFixZoneDetail(Long id, PrincipalDetails principalDetails) {
+        User user = principalDetails.getUser();
+        CentralFixZoneQuery query = facadeCentralFixZoneServiceImpl.getFixZone(user, id);
         return CentralFixZoneResponse.from(query);
     }
 
@@ -40,14 +41,17 @@ public class ClubFixZoneController implements ClubFixZoneApi {
     }
 
     @Override
-    public void updateFixZone(Long fixZoneId, UpdateFixZoneRequest request) {
-        facadeCentralFixZoneServiceImpl.update(request.toCommand(fixZoneId));
+    public void updateFixZone(Long fixZoneId, UpdateFixZoneRequest request,
+            PrincipalDetails principalDetails) {
+        User user = principalDetails.getUser();
+        facadeCentralFixZoneServiceImpl.update(request.toCommand(user.getId(), fixZoneId));
 
     }
 
     @Override
-    public void deleteFixZone(Long fixZoneId) {
-        facadeCentralFixZoneServiceImpl.delete(fixZoneId);
+    public void deleteFixZone(Long fixZoneId, PrincipalDetails principalDetails) {
+        User user = principalDetails.getUser();
+        facadeCentralFixZoneServiceImpl.delete(user.getId(), fixZoneId);
     }
 
 }

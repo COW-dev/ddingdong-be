@@ -50,4 +50,7 @@ public class User extends BaseEntity {
         this.role = role;
     }
 
+    public boolean isAdmin() {
+        return this.role == Role.ADMIN;
+    }
 }

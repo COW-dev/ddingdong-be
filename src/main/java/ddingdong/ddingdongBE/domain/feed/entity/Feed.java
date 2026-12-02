@@ -12,6 +12,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
 import java.time.LocalDateTime;
+import java.util.Objects;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
@@ -57,6 +58,10 @@ public class Feed extends BaseEntity {
         this.feedType = feedType;
         this.viewCount = viewCount;
         this.likeCount = likeCount;
+    }
+
+    public boolean isOwnedBy(Club targetClub) {
+        return this.club != null && Objects.equals(this.club.getId(), targetClub.getId());
     }
 
     public boolean isImage() {

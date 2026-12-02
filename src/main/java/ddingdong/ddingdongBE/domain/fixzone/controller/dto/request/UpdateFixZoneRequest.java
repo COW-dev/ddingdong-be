@@ -18,8 +18,9 @@ public record UpdateFixZoneRequest(
         List<ImageInfoRequest> images
 ) {
 
-    public UpdateFixZoneCommand toCommand(Long fixZoneId) {
+    public UpdateFixZoneCommand toCommand(Long userId, Long fixZoneId) {
         return new UpdateFixZoneCommand(
+                userId,
                 fixZoneId,
                 title,
                 content,

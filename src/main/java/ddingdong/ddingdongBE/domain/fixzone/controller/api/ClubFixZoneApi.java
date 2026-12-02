@@ -37,7 +37,10 @@ public interface ClubFixZoneApi {
     @GetMapping("/{fixZoneId}")
     @ResponseStatus(HttpStatus.OK)
     @SecurityRequirement(name = "AccessToken")
-    CentralFixZoneResponse getFixZoneDetail(@PathVariable("fixZoneId") Long fixZoneId);
+    CentralFixZoneResponse getFixZoneDetail(
+            @PathVariable("fixZoneId") Long fixZoneId,
+            @AuthenticationPrincipal PrincipalDetails principalDetails
+    );
 
     @Operation(summary = "Fix Zone 등록 API")
     @PostMapping()
@@ -52,7 +55,8 @@ public interface ClubFixZoneApi {
     @SecurityRequirement(name = "AccessToken")
     void updateFixZone(
             @PathVariable("fixZoneId") Long fixZoneId,
-            @RequestBody @Valid UpdateFixZoneRequest request
+            @RequestBody @Valid UpdateFixZoneRequest request,
+            @AuthenticationPrincipal PrincipalDetails principalDetails
     );
 
     @Operation(summary = "Fix Zone 삭제 API")
@@ -60,7 +64,8 @@ public interface ClubFixZoneApi {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @SecurityRequirement(name = "AccessToken")
     void deleteFixZone(
-            @PathVariable("fixZoneId") Long fixZoneId
+            @PathVariable("fixZoneId") Long fixZoneId,
+            @AuthenticationPrincipal PrincipalDetails principalDetails
     );
 
 }
