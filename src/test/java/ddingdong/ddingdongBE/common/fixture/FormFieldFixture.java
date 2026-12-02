@@ -30,4 +30,15 @@ public class FormFieldFixture {
                 .fieldOrder(1)
                 .build();
     }
+
+    public static FormField createTextField(Form form) {
+        return FormField.builder()
+                .section("섹션")
+                .fieldType(FieldType.TEXT)
+                .form(form)
+                .question("서술형 질문")
+                .required(false)
+                .fieldOrder(2)
+                .build();
+    }
 }

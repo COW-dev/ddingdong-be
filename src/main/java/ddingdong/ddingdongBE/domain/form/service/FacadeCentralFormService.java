@@ -31,21 +31,21 @@ public interface FacadeCentralFormService {
 
     FormStatisticsQuery getStatisticsByForm(User user, Long formId);
 
-    MultipleFieldStatisticsQuery getMultipleFieldStatistics(Long fieldId);
+    MultipleFieldStatisticsQuery getMultipleFieldStatistics(User user, Long fieldId);
 
     void registerApplicantAsMember(Long userId, Long formId, MemberRegisterMode mode);
 
-    SingleFieldStatisticsQuery getTextFieldStatistics(Long fieldId);
+    SingleFieldStatisticsQuery getTextFieldStatistics(User user, Long fieldId);
 
     Long sendApplicationResultEmail(EmailSendApplicationResultCommand command);
 
     void updateFormEndDate(UpdateFormEndDateCommand command);
 
-    EmailSendCountQuery getEmailSendCountByFormEmailSendHistoryId(Long formEmailSendHistoryId);
+    EmailSendCountQuery getEmailSendCountByFormEmailSendHistoryId(User user, Long formEmailSendHistoryId);
 
-    EmailSendStatusQuery getEmailSendStatusByFormIdAndFormApplicationStatus(Long formId, String formApplicationStatus);
+    EmailSendStatusQuery getEmailSendStatusByFormIdAndFormApplicationStatus(User user, Long formId, String formApplicationStatus);
 
     Long resendApplicationResultEmail(EmailResendApplicationResultCommand command);
 
-    EmailSendStatusOverviewQuery getEmailSendStatusOverviewByFormId(Long formId);
+    EmailSendStatusOverviewQuery getEmailSendStatusOverviewByFormId(User user, Long formId);
 }
