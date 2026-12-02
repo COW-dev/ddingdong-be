@@ -1,5 +1,6 @@
 package ddingdong.ddingdongBE.domain.form.service;
 
+import ddingdong.ddingdongBE.analytics.service.AnalyticsEventPublisher;
 import ddingdong.ddingdongBE.common.exception.EmailException.InvalidFormApplicationStatusQueryException;
 import ddingdong.ddingdongBE.common.exception.EmailException.NoEmailReSendTargetException;
 import ddingdong.ddingdongBE.common.exception.EmailException.NoEmailSendTargetException;
@@ -85,6 +86,7 @@ public class FacadeCentralFormServiceImpl implements FacadeCentralFormService {
     private final EmailSendHistoryService emailSendHistoryService;
     private final FormEmailSendHistoryService formEmailSendHistoryService;
     private final ApplicationEventPublisher applicationEventPublisher;
+    private final AnalyticsEventPublisher analyticsEventPublisher;
 
     @Transactional
     @Override
@@ -97,6 +99,8 @@ public class FacadeCentralFormServiceImpl implements FacadeCentralFormService {
         List<FormField> formFields = toCreateFormFields(savedForm,
                 createFormCommand.formFieldCommands());
         formFieldService.createAll(formFields);
+
+        analyticsEventPublisher.publishFormCreated(club.getId(), savedForm.getId());
     }
 
     @Transactional

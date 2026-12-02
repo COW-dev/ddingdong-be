@@ -41,4 +41,16 @@ public class FormFieldFixture {
                 .fieldOrder(2)
                 .build();
     }
+
+    public static FormField create(Form form, FieldType fieldType) {
+        return FormField.builder()
+                .section("섹션")
+                .fieldType(fieldType)
+                .form(form)
+                .question("질문")
+                .options(List.of("선택지"))
+                .required(false)
+                .fieldOrder(1)
+                .build();
+    }
 }

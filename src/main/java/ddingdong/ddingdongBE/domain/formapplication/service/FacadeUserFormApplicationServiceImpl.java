@@ -2,7 +2,9 @@ package ddingdong.ddingdongBE.domain.formapplication.service;
 
 import static ddingdong.ddingdongBE.domain.filemetadata.entity.DomainType.FORM_FILE;
 
+import ddingdong.ddingdongBE.analytics.service.AnalyticsEventPublisher;
 import ddingdong.ddingdongBE.common.exception.FormException.FormPeriodException;
+import ddingdong.ddingdongBE.domain.club.entity.Club;
 import ddingdong.ddingdongBE.domain.filemetadata.service.FileMetaDataService;
 import ddingdong.ddingdongBE.domain.form.entity.Form;
 import ddingdong.ddingdongBE.domain.form.service.FormFieldService;
@@ -27,6 +29,7 @@ public class FacadeUserFormApplicationServiceImpl implements FacadeUserFormAppli
     private final FormService formService;
     private final FormFieldService formFieldService;
     private final FileMetaDataService fileMetaDataService;
+    private final AnalyticsEventPublisher analyticsEventPublisher;
 
     @Transactional
     @Override
@@ -41,6 +44,14 @@ public class FacadeUserFormApplicationServiceImpl implements FacadeUserFormAppli
         List<FormAnswer> createdFormAnswers = formAnswerService.createAll(formAnswers);
 
         updateFileMetaDataStatusToCoupled(createdFormAnswers);
+
+        analyticsEventPublisher.publishFormSubmitted(
+                form.getId(), findClubId(form), createFormApplicationCommand.deviceIdentity());
+    }
+
+    private Long findClubId(Form form) {
+        Club club = form.getClub();
+        return club == null ? null : club.getId();
     }
 
     private void validateFormPeriod(Form form) { // TODO : Form 내부로 옮기기

@@ -1,5 +1,6 @@
 package ddingdong.ddingdongBE.domain.formapplication.service;
 
+import ddingdong.ddingdongBE.analytics.service.AnalyticsEventPublisher;
 import ddingdong.ddingdongBE.common.exception.AuthenticationException.NonHaveAuthority;
 import ddingdong.ddingdongBE.domain.club.entity.Club;
 import ddingdong.ddingdongBE.domain.club.service.ClubService;
@@ -39,6 +40,7 @@ public class FacadeCentralFormApplicationServiceImpl implements
     private final FileMetaDataService fileMetaDataService;
     private final S3FileService s3FileService;
     private final ClubService clubService;
+    private final AnalyticsEventPublisher analyticsEventPublisher;
 
     @Override
     public MyAllFormApplicationsQuery getAllFormApplication(Long formId, User user) {
@@ -78,7 +80,14 @@ public class FacadeCentralFormApplicationServiceImpl implements
         validateAuthority(club, form);
         List<FormApplication> formApplications = formApplicationService.getAllByIdsAndFormId(
                 command.applicationIds(), command.formId());
+        long changedCount = formApplications.stream()
+                .distinct()
+                .filter(formApplication -> formApplication.getStatus() != command.status())
+                .count();
         formApplications.forEach(formApplication -> formApplication.updateStatus(command.status()));
+
+        analyticsEventPublisher.publishApplicantResultSet(
+                club.getId(), command.formId(), command.status(), changedCount);
     }
 
     @Transactional
