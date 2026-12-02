@@ -87,7 +87,7 @@ public class FacadeCentralFormApplicationServiceImpl implements
         formApplications.forEach(formApplication -> formApplication.updateStatus(command.status()));
 
         analyticsEventPublisher.publishApplicantResultSet(
-                command.actorClubId(), command.formId(), command.status(), changedCount);
+                club.getId(), command.formId(), command.status(), changedCount);
     }
 
     @Transactional

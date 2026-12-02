@@ -18,13 +18,12 @@ public record UpdateFormApplicationStatusRequest(
         String status
 ) {
 
-    public UpdateFormApplicationStatusCommand toCommand(Long formId, User user, Long actorClubId) {
+    public UpdateFormApplicationStatusCommand toCommand(Long formId, User user) {
         return UpdateFormApplicationStatusCommand.builder()
                 .formId(formId)
                 .applicationIds(applicationIds)
                 .status(FormApplicationStatus.findStatus(status))
                 .user(user)
-                .actorClubId(actorClubId)
                 .build();
     }
 }

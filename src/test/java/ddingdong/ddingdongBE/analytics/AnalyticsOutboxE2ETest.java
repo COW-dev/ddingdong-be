@@ -250,7 +250,7 @@ class AnalyticsOutboxE2ETest extends NonTxTestContainerSupport {
         FormApplication changed = saveApplication(FormApplicationStatus.SUBMITTED);
         FormApplication unchanged = saveApplication(FormApplicationStatus.FIRST_PASS);
 
-        updateStatus(clubToken(), List.of(changed.getId(), changed.getId(), unchanged.getId(), 999999L), "FIRST_PASS")
+        updateStatus(clubToken(), List.of(changed.getId(), changed.getId(), unchanged.getId()), "FIRST_PASS")
                 .then().statusCode(204);
 
         assertProperties(getOnlyOutbox(),
@@ -268,16 +268,16 @@ class AnalyticsOutboxE2ETest extends NonTxTestContainerSupport {
                 Map.of("form_id", form.getId(), "status", "FIRST_PASS", "changed_count", 0));
     }
 
-    @DisplayName("동아리가 없는 관리자의 합불 요청은 기존처럼 성공하고 이벤트만 남지 않는다.")
+    @DisplayName("동아리가 없는 관리자의 합불 요청은 거절되고 상태 변경과 이벤트가 모두 남지 않는다.")
     @Test
-    void skipEventWhenActorHasNoClub() {
+    void recordNothingWhenActorHasNoClub() {
         userRepository.save(UserFixture.createAdminUser(passwordEncoder.encode("1234")));
         FormApplication application = saveApplication(FormApplicationStatus.SUBMITTED);
 
-        updateStatus(signIn("admin123"), List.of(application.getId()), "FINAL_PASS").then().statusCode(204);
+        updateStatus(signIn("admin123"), List.of(application.getId()), "FINAL_PASS").then().statusCode(404);
 
         assertThat(formApplicationRepository.findById(application.getId()).orElseThrow().getStatus())
-                .isEqualTo(FormApplicationStatus.FINAL_PASS);
+                .isEqualTo(FormApplicationStatus.SUBMITTED);
         assertThat(countOutbox()).isZero();
     }
 
@@ -452,7 +452,7 @@ class AnalyticsOutboxE2ETest extends NonTxTestContainerSupport {
         executeAndRollback(() -> facadeCentralFormApplicationService.updateStatus(
                 UpdateFormApplicationStatusCommand.builder()
                         .formId(form.getId()).applicationIds(List.of(application.getId()))
-                        .status(FormApplicationStatus.FIRST_PASS).user(clubUser).actorClubId(club.getId())
+                        .status(FormApplicationStatus.FIRST_PASS).user(clubUser)
                         .build()));
 
         assertThat(formApplicationRepository.findById(application.getId()).orElseThrow().getStatus())
