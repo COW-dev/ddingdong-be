@@ -149,6 +149,15 @@ class CentralResourceOwnershipE2ETest extends NonTxTestContainerSupport {
         getFixZone(fixZone).then().statusCode(403);
     }
 
+    @DisplayName("총동아리연합회 계정은 모든 동아리의 픽스존을 상세 조회할 수 있다.")
+    @Test
+    void adminCanGetAnyFixZone() {
+        FixZone fixZone = fixZoneRepository.save(FixZoneFixture.createFixZone(otherClub));
+        userRepository.save(UserFixture.createAdminUser(passwordEncoder.encode(PASSWORD)));
+
+        getFixZone(signIn("admin123"), fixZone).then().statusCode(200);
+    }
+
     @DisplayName("자기 동아리 픽스존은 수정할 수 있다.")
     @Test
     void updateMyFixZone() {
@@ -232,7 +241,11 @@ class CentralResourceOwnershipE2ETest extends NonTxTestContainerSupport {
     }
 
     private Response getFixZone(FixZone fixZone) {
-        return given().header("Authorization", "Bearer " + myToken)
+        return getFixZone(myToken, fixZone);
+    }
+
+    private Response getFixZone(String token, FixZone fixZone) {
+        return given().header("Authorization", "Bearer " + token)
                 .get("/server/central/fix-zones/{fixZoneId}", fixZone.getId());
     }
 

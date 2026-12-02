@@ -3,6 +3,7 @@ package ddingdong.ddingdongBE.domain.fixzone.service;
 import ddingdong.ddingdongBE.domain.fixzone.service.dto.command.CreateFixZoneCommand;
 import ddingdong.ddingdongBE.domain.fixzone.service.dto.command.UpdateFixZoneCommand;
 import ddingdong.ddingdongBE.domain.fixzone.service.dto.query.CentralFixZoneQuery;
+import ddingdong.ddingdongBE.domain.user.entity.User;
 import ddingdong.ddingdongBE.domain.fixzone.service.dto.query.CentralMyFixZoneListQuery;
 import java.util.List;
 
@@ -12,7 +13,7 @@ public interface FacadeCentralFixZoneService {
 
     List<CentralMyFixZoneListQuery> getMyFixZones(Long userId);
 
-    CentralFixZoneQuery getFixZone(Long userId, Long fixZoneId);
+    CentralFixZoneQuery getFixZone(User user, Long fixZoneId);
 
     Long update(UpdateFixZoneCommand command);
 

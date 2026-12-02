@@ -178,7 +178,7 @@ class FacadeCentralGeneralFixZoneServiceTest extends TestContainerSupport {
         ));
 
         //when
-        CentralFixZoneQuery result = facadeCentralFixZoneService.getFixZone(owner.getId(), savedFixZone.getId());
+        CentralFixZoneQuery result = facadeCentralFixZoneService.getFixZone(owner, savedFixZone.getId());
 
         //then
         assertThat(result.id()).isEqualTo(savedFixZone.getId());
@@ -210,7 +210,7 @@ class FacadeCentralGeneralFixZoneServiceTest extends TestContainerSupport {
         FixZone savedFixZone = fixZoneRepository.save(fixZone);
 
         //when
-        CentralFixZoneQuery result = facadeCentralFixZoneService.getFixZone(owner.getId(), savedFixZone.getId());
+        CentralFixZoneQuery result = facadeCentralFixZoneService.getFixZone(owner, savedFixZone.getId());
 
         //then
         assertThat(result.id()).isEqualTo(savedFixZone.getId());

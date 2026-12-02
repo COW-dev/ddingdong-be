@@ -7,6 +7,7 @@ import ddingdong.ddingdongBE.domain.filemetadata.entity.DomainType;
 import ddingdong.ddingdongBE.domain.filemetadata.service.FileMetaDataService;
 import ddingdong.ddingdongBE.domain.filemetadata.service.dto.FileMetaDataIdOrderDto;
 import ddingdong.ddingdongBE.domain.fixzone.entity.FixZone;
+import ddingdong.ddingdongBE.domain.user.entity.User;
 import ddingdong.ddingdongBE.domain.fixzone.service.dto.command.CreateFixZoneCommand;
 import ddingdong.ddingdongBE.domain.fixzone.service.dto.command.UpdateFixZoneCommand;
 import ddingdong.ddingdongBE.domain.fixzone.service.dto.query.CentralFixZoneQuery;
@@ -58,9 +59,11 @@ public class FacadeCentralFixZoneServiceImpl implements FacadeCentralFixZoneServ
     }
 
     @Override
-    public CentralFixZoneQuery getFixZone(Long userId, Long fixZoneId) {
+    public CentralFixZoneQuery getFixZone(User user, Long fixZoneId) {
         FixZone fixZone = fixZoneService.getById(fixZoneId);
-        validateFixZoneOwner(userId, fixZone);
+        if (!user.isAdmin()) {
+            validateFixZoneOwner(user.getId(), fixZone);
+        }
         Club club = fixZone.getClub();
         List<UploadedFileUrlAndNameWithOrderQuery> imageUrlQueries = fileMetaDataService
                 .getCoupledAllByDomainTypeAndEntityId(DomainType.FIX_ZONE_IMAGE, fixZoneId)

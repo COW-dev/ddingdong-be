@@ -30,7 +30,7 @@ public class ClubFixZoneController implements ClubFixZoneApi {
     @Override
     public CentralFixZoneResponse getFixZoneDetail(Long id, PrincipalDetails principalDetails) {
         User user = principalDetails.getUser();
-        CentralFixZoneQuery query = facadeCentralFixZoneServiceImpl.getFixZone(user.getId(), id);
+        CentralFixZoneQuery query = facadeCentralFixZoneServiceImpl.getFixZone(user, id);
         return CentralFixZoneResponse.from(query);
     }
 
