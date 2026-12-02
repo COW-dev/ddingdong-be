@@ -1,5 +1,6 @@
 package ddingdong.ddingdongBE.domain.fixzone.service;
 
+import ddingdong.ddingdongBE.common.exception.FixZoneException.FixZoneAccessDeniedException;
 import ddingdong.ddingdongBE.domain.club.entity.Club;
 import ddingdong.ddingdongBE.domain.club.service.ClubService;
 import ddingdong.ddingdongBE.domain.filemetadata.entity.DomainType;
@@ -57,8 +58,9 @@ public class FacadeCentralFixZoneServiceImpl implements FacadeCentralFixZoneServ
     }
 
     @Override
-    public CentralFixZoneQuery getFixZone(Long fixZoneId) {
+    public CentralFixZoneQuery getFixZone(Long userId, Long fixZoneId) {
         FixZone fixZone = fixZoneService.getById(fixZoneId);
+        validateFixZoneOwner(userId, fixZone);
         Club club = fixZone.getClub();
         List<UploadedFileUrlAndNameWithOrderQuery> imageUrlQueries = fileMetaDataService
                 .getCoupledAllByDomainTypeAndEntityId(DomainType.FIX_ZONE_IMAGE, fixZoneId)
@@ -80,6 +82,7 @@ public class FacadeCentralFixZoneServiceImpl implements FacadeCentralFixZoneServ
     @Transactional
     public Long update(UpdateFixZoneCommand command) {
         FixZone fixZone = fixZoneService.getById(command.fixZoneId());
+        validateFixZoneOwner(command.userId(), fixZone);
         fixZone.update(command.toEntity());
         List<FileMetaDataIdOrderDto> imageFileMetaDataIdOrderDtos = command.imageInfos().stream()
                 .map(imageInfo -> FileMetaDataIdOrderDto.of(imageInfo.imageId(), imageInfo.order()))
@@ -90,8 +93,17 @@ public class FacadeCentralFixZoneServiceImpl implements FacadeCentralFixZoneServ
 
     @Override
     @Transactional
-    public void delete(Long fixZoneId) {
+    public void delete(Long userId, Long fixZoneId) {
+        FixZone fixZone = fixZoneService.getById(fixZoneId);
+        validateFixZoneOwner(userId, fixZone);
         fixZoneService.delete(fixZoneId);
         fileMetaDataService.updateStatusToDelete(DomainType.FIX_ZONE_IMAGE, fixZoneId);
+    }
+
+    private void validateFixZoneOwner(Long userId, FixZone fixZone) {
+        Club club = clubService.getByUserId(userId);
+        if (!fixZone.isOwnedBy(club)) {
+            throw new FixZoneAccessDeniedException();
+        }
     }
 }

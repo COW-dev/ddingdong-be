@@ -11,7 +11,7 @@ public interface FacadeClubFeedService {
 
     void update(UpdateFeedCommand command);
 
-    void delete(Long feedId);
+    void delete(User user, Long feedId);
 
     MyFeedPageQuery getMyFeedPage(User user, int size, Long currentCursorId);
 }

@@ -15,6 +15,7 @@ import jakarta.persistence.OneToMany;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
@@ -56,6 +57,10 @@ public class FixZone extends BaseEntity {
         this.title = title;
         this.content = content;
         this.isCompleted = isCompleted;
+    }
+
+    public boolean isOwnedBy(Club targetClub) {
+        return this.club != null && Objects.equals(this.club.getId(), targetClub.getId());
     }
 
     public void update(FixZone fixZone) {

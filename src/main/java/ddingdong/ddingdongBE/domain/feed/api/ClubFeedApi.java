@@ -47,7 +47,8 @@ public interface ClubFeedApi {
     @PutMapping("/my/feeds/{feedId}")
     void updateFeed(
         @PathVariable("feedId") Long feedId,
-        @RequestBody @Valid UpdateFeedRequest updateFeedRequest
+        @RequestBody @Valid UpdateFeedRequest updateFeedRequest,
+        @AuthenticationPrincipal PrincipalDetails principalDetails
     );
 
     @Operation(summary = "동아리 피드 삭제 API")
@@ -56,7 +57,8 @@ public interface ClubFeedApi {
     @SecurityRequirement(name = "AccessToken")
     @DeleteMapping("/my/feeds/{feedId}")
     void deleteFeed(
-        @PathVariable("feedId") Long feedId
+        @PathVariable("feedId") Long feedId,
+        @AuthenticationPrincipal PrincipalDetails principalDetails
     );
 
     @Operation(summary = "중앙 동아리 피드 목록 조회 API")

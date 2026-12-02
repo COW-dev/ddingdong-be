@@ -35,14 +35,17 @@ public class ClubFeedController implements ClubFeedApi {
     @Override
     public void updateFeed(
         Long feedId,
-        UpdateFeedRequest updateFeedRequest
+        UpdateFeedRequest updateFeedRequest,
+        PrincipalDetails principalDetails
     ) {
-        facadeClubFeedService.update(updateFeedRequest.toCommand(feedId));
+        User user = principalDetails.getUser();
+        facadeClubFeedService.update(updateFeedRequest.toCommand(user, feedId));
     }
 
     @Override
-    public void deleteFeed(Long feedId) {
-        facadeClubFeedService.delete(feedId);
+    public void deleteFeed(Long feedId, PrincipalDetails principalDetails) {
+        User user = principalDetails.getUser();
+        facadeClubFeedService.delete(user, feedId);
     }
 
     @Override

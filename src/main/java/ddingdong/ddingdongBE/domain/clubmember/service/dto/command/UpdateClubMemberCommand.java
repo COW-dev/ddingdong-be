@@ -6,6 +6,7 @@ import lombok.Builder;
 
 @Builder
 public record UpdateClubMemberCommand(
+        Long userId,
         Long clubMemberId,
         String name,
         String studentNumber,

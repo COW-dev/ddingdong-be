@@ -77,7 +77,9 @@ public class CentralClubController implements CentralClubApi {
     }
 
     @Override
-    public void updateClubMembers(Long clubMemberId, UpdateClubMemberRequest request) {
-        facadeCentralClubMemberService.update(request.toCommand(clubMemberId));
+    public void updateClubMembers(Long clubMemberId, UpdateClubMemberRequest request,
+            PrincipalDetails principalDetails) {
+        User user = principalDetails.getUser();
+        facadeCentralClubMemberService.update(request.toCommand(user.getId(), clubMemberId));
     }
 }

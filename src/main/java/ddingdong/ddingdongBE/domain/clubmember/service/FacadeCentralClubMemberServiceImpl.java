@@ -49,7 +49,9 @@ public class FacadeCentralClubMemberServiceImpl implements FacadeCentralClubMemb
     @Override
     @Transactional
     public void update(UpdateClubMemberCommand command) {
+        Club club = clubService.getByUserId(command.userId());
         ClubMember clubMember = clubMemberService.getById(command.clubMemberId());
+        clubMember.validateBelongsToClub(club);
         clubMember.updateInformation(command.toEntity());
     }
 

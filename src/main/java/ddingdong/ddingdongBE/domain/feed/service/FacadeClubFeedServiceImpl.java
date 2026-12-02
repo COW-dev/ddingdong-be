@@ -1,5 +1,6 @@
 package ddingdong.ddingdongBE.domain.feed.service;
 
+import ddingdong.ddingdongBE.common.exception.FeedException.FeedAccessDeniedException;
 import ddingdong.ddingdongBE.domain.club.entity.Club;
 import ddingdong.ddingdongBE.domain.club.service.ClubService;
 import ddingdong.ddingdongBE.domain.feed.entity.Feed;
@@ -65,14 +66,16 @@ public class FacadeClubFeedServiceImpl implements FacadeClubFeedService {
     @Transactional
     public void update(UpdateFeedCommand command) {
         Feed originFeed = feedService.getById(command.feedId());
+        validateFeedOwner(command.user(), originFeed);
         Feed updateFeed = command.toEntity();
         originFeed.update(updateFeed);
     }
 
     @Override
     @Transactional
-    public void delete(Long feedId) {
+    public void delete(User user, Long feedId) {
         Feed feed = feedService.getById(feedId);
+        validateFeedOwner(user, feed);
         feedService.delete(feed);
         fileMetaDataService.updateStatusToDelete(feed.getFeedType().getDomainType(), feed.getId());
     }
@@ -120,6 +123,13 @@ public class FacadeClubFeedServiceImpl implements FacadeClubFeedService {
                     LocalDateTime.now()
             );
             sseConnectionService.sendVodProcessingNotification(vodProcessingJob, sseEvent);
+        }
+    }
+
+    private void validateFeedOwner(User user, Feed feed) {
+        Club club = clubService.getByUserId(user.getId());
+        if (!feed.isOwnedBy(club)) {
+            throw new FeedAccessDeniedException();
         }
     }
 }

@@ -113,17 +113,20 @@ class FacadeClubFeedServiceImplTest extends TestContainerSupport {
     @Test
     void update() {
         // given
+        User owner = userRepository.save(UserFixture.createClubUser());
+        Club ownerClub = clubRepository.save(ClubFixture.createClub(owner));
         Feed savedFeed = feedRepository.save(
             fixtureMonkey.giveMeBuilder(Feed.class)
                 .setNull("id")
                 .set("activityContent", "기존 활동내용")
                 .set("feedType", FeedType.VIDEO)
-                .set("club", null)
+                .set("club", ownerClub)
                 .sample()
         );
         UpdateFeedCommand command = fixtureMonkey.giveMeBuilder(UpdateFeedCommand.class)
             .set("activityContent", "변경된 활동내용")
             .set("feedId", savedFeed.getId())
+            .set("user", owner)
             .sample();
         // when
         facadeClubFeedService.update(command);
@@ -138,6 +141,8 @@ class FacadeClubFeedServiceImplTest extends TestContainerSupport {
     @Test
     void deleteImage() {
         // given
+        User owner = userRepository.save(UserFixture.createClubUser());
+        Club ownerClub = clubRepository.save(ClubFixture.createClub(owner));
         UUID uuid = UuidCreator.getTimeOrderedEpoch();
 
 
@@ -146,7 +151,7 @@ class FacadeClubFeedServiceImplTest extends TestContainerSupport {
                 .setNull("id")
                 .set("feedType", FeedType.IMAGE)
                 .set("activityContent", "활동내용")
-                .set("club", null)
+                .set("club", ownerClub)
                 .sample()
         );
         fileMetaDataRepository.save(
@@ -159,7 +164,7 @@ class FacadeClubFeedServiceImplTest extends TestContainerSupport {
         );
         entityManager.flush();
         // when
-        facadeClubFeedService.delete(savedFeed.getId());
+        facadeClubFeedService.delete(owner, savedFeed.getId());
         entityManager.flush();
         // then
         Feed feed = feedRepository.findById(savedFeed.getId()).orElse(null);
@@ -236,6 +241,8 @@ class FacadeClubFeedServiceImplTest extends TestContainerSupport {
     @Test
     void deleteVideo() {
         // given
+        User owner = userRepository.save(UserFixture.createClubUser());
+        Club ownerClub = clubRepository.save(ClubFixture.createClub(owner));
         UUID uuid = UuidCreator.getTimeOrderedEpoch();
 
 
@@ -244,7 +251,7 @@ class FacadeClubFeedServiceImplTest extends TestContainerSupport {
                 .setNull("id")
                 .set("feedType", FeedType.VIDEO)
                 .set("activityContent", "활동내용")
-                .set("club", null)
+                .set("club", ownerClub)
                 .sample()
         );
         fileMetaDataRepository.save(
@@ -257,7 +264,7 @@ class FacadeClubFeedServiceImplTest extends TestContainerSupport {
         );
         entityManager.flush();
         // when
-        facadeClubFeedService.delete(savedFeed.getId());
+        facadeClubFeedService.delete(owner, savedFeed.getId());
         entityManager.flush();
         // then
         Feed feed = feedRepository.findById(savedFeed.getId()).orElse(null);

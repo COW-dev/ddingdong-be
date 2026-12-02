@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.tuple;
 
 import com.github.f4b6a3.uuid.UuidCreator;
 import com.navercorp.fixturemonkey.FixtureMonkey;
+import ddingdong.ddingdongBE.common.fixture.ClubFixture;
+import ddingdong.ddingdongBE.common.fixture.UserFixture;
 import ddingdong.ddingdongBE.common.support.FixtureMonkeyFactory;
 import ddingdong.ddingdongBE.common.support.TestContainerSupport;
 import ddingdong.ddingdongBE.domain.club.entity.Club;
@@ -137,9 +139,10 @@ class FacadeCentralGeneralFixZoneServiceTest extends TestContainerSupport {
     @Test
     void getFixZone() {
         //given
+        User owner = userRepository.save(UserFixture.createClubUser());
         Club club = fixture.giveMeBuilder(Club.class)
                 .set("id", null)
-                .set("user", null)
+                .set("user", owner)
                 .set("clubMembers", null)
                 .set("score", Score.from(BigDecimal.ZERO))
                 .set("deletedAt", null)
@@ -175,7 +178,7 @@ class FacadeCentralGeneralFixZoneServiceTest extends TestContainerSupport {
         ));
 
         //when
-        CentralFixZoneQuery result = facadeCentralFixZoneService.getFixZone(savedFixZone.getId());
+        CentralFixZoneQuery result = facadeCentralFixZoneService.getFixZone(owner.getId(), savedFixZone.getId());
 
         //then
         assertThat(result.id()).isEqualTo(savedFixZone.getId());
@@ -188,9 +191,10 @@ class FacadeCentralGeneralFixZoneServiceTest extends TestContainerSupport {
     @Test
     void getFixZoneWithNoneImage() {
         //given
+        User owner = userRepository.save(UserFixture.createClubUser());
         Club club = fixture.giveMeBuilder(Club.class)
                 .set("id", null)
-                .set("user", null)
+                .set("user", owner)
                 .set("clubMembers", null)
                 .set("score", Score.from(BigDecimal.ZERO))
                 .set("deletedAt", null)
@@ -206,7 +210,7 @@ class FacadeCentralGeneralFixZoneServiceTest extends TestContainerSupport {
         FixZone savedFixZone = fixZoneRepository.save(fixZone);
 
         //when
-        CentralFixZoneQuery result = facadeCentralFixZoneService.getFixZone(savedFixZone.getId());
+        CentralFixZoneQuery result = facadeCentralFixZoneService.getFixZone(owner.getId(), savedFixZone.getId());
 
         //then
         assertThat(result.id()).isEqualTo(savedFixZone.getId());
@@ -216,14 +220,17 @@ class FacadeCentralGeneralFixZoneServiceTest extends TestContainerSupport {
     @Test
     void update() {
         //given
+        User owner = userRepository.save(UserFixture.createClubUser());
+        Club ownerClub = clubRepository.save(ClubFixture.createClub(owner));
         FixZone fixZone = fixture.giveMeBuilder(FixZone.class)
                 .set("id", null)
-                .set("club", null)
+                .set("club", ownerClub)
                 .set("isCompleted", false)
                 .set("deletedAt", null)
                 .sample();
         FixZone savedFixZone = fixZoneRepository.save(fixZone);
         UpdateFixZoneCommand command = new UpdateFixZoneCommand(
+                owner.getId(),
                 savedFixZone.getId(),
                 "test",
                 "test",
@@ -243,9 +250,11 @@ class FacadeCentralGeneralFixZoneServiceTest extends TestContainerSupport {
     @Test
     void delete() {
         //given
+        User owner = userRepository.save(UserFixture.createClubUser());
+        Club ownerClub = clubRepository.save(ClubFixture.createClub(owner));
         FixZone fixZone = fixture.giveMeBuilder(FixZone.class)
                 .set("id", null)
-                .set("club", null)
+                .set("club", ownerClub)
                 .set("isCompleted", false)
                 .set("deletedAt", null)
                 .sample();
@@ -272,7 +281,7 @@ class FacadeCentralGeneralFixZoneServiceTest extends TestContainerSupport {
         ));
 
         //when
-        facadeCentralFixZoneService.delete(savedFixZone.getId());
+        facadeCentralFixZoneService.delete(owner.getId(), savedFixZone.getId());
 
         //then
         Optional<FixZone> result = fixZoneRepository.findById(savedFixZone.getId());

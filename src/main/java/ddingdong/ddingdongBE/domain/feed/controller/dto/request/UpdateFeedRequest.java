@@ -1,6 +1,7 @@
 package ddingdong.ddingdongBE.domain.feed.controller.dto.request;
 
 import ddingdong.ddingdongBE.domain.feed.service.dto.command.UpdateFeedCommand;
+import ddingdong.ddingdongBE.domain.user.entity.User;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 
@@ -10,8 +11,9 @@ public record UpdateFeedRequest(
     String activityContent
 ) {
 
-    public UpdateFeedCommand toCommand(Long feedId) {
+    public UpdateFeedCommand toCommand(User user, Long feedId) {
         return UpdateFeedCommand.builder()
+            .user(user)
             .feedId(feedId)
             .activityContent(activityContent)
             .build();

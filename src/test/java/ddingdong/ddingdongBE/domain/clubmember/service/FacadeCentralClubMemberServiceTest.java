@@ -195,7 +195,7 @@ class FacadeCentralClubMemberServiceTest extends TestContainerSupport {
         ClubMember savedClubMember = clubMemberRepository.save(
                 ClubMemberFixture.createClubMember(savedClub));
 
-        UpdateClubMemberCommand command = getUpdateClubMemberCommand(savedClubMember);
+        UpdateClubMemberCommand command = getUpdateClubMemberCommand(savedUser, savedClubMember);
 
         //when
         facadeCentralClubMemberService.update(command);
@@ -210,7 +210,6 @@ class FacadeCentralClubMemberServiceTest extends TestContainerSupport {
         assertThat(updatedClubMember.getDepartment()).isEqualTo(command.department());
     }
 
-    @Disabled("TODO: 동아리 소속 여부 검증 로직 추가 후 활성화")
     @DisplayName("동아리에 속해있지 않은 멤버를 수정하면 예외를 발생시킨다.")
     @Test
     void updateWhenOtherClubLeader() {
@@ -220,13 +219,16 @@ class FacadeCentralClubMemberServiceTest extends TestContainerSupport {
         ClubMember savedClubMember = clubMemberRepository.save(
                 ClubMemberFixture.createClubMember(savedClub));
 
-        Club other = clubRepository.save(ClubFixture.createClub()); // 검증 불가
+        User otherUser = userRepository.save(UserFixture.createClubUser("otherClub", "1234"));
+        clubRepository.save(ClubFixture.createClub(otherUser));
 
-        UpdateClubMemberCommand command = getUpdateClubMemberCommand(savedClubMember);
+        UpdateClubMemberCommand command = getUpdateClubMemberCommand(otherUser, savedClubMember);
 
         // when & then
         assertThatThrownBy(() -> facadeCentralClubMemberService.update(command))
                 .isInstanceOf(IllegalArgumentException.class);
+        assertThat(clubMemberService.getById(savedClubMember.getId()).getName())
+                .isEqualTo(savedClubMember.getName());
     }
 
     @DisplayName("동아리원을 개별 삭제할 수 있다.")
@@ -328,8 +330,9 @@ class FacadeCentralClubMemberServiceTest extends TestContainerSupport {
                 .build();
     }
 
-    private UpdateClubMemberCommand getUpdateClubMemberCommand(ClubMember savedClubMember) {
+    private UpdateClubMemberCommand getUpdateClubMemberCommand(User user, ClubMember savedClubMember) {
         return UpdateClubMemberCommand.builder()
+                .userId(user.getId())
                 .clubMemberId(savedClubMember.getId())
                 .name("test")
                 .phoneNumber("010-1234-5678")

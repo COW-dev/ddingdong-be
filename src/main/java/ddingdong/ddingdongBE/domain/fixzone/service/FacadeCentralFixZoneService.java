@@ -12,10 +12,10 @@ public interface FacadeCentralFixZoneService {
 
     List<CentralMyFixZoneListQuery> getMyFixZones(Long userId);
 
-    CentralFixZoneQuery getFixZone(Long fixZoneId);
+    CentralFixZoneQuery getFixZone(Long userId, Long fixZoneId);
 
     Long update(UpdateFixZoneCommand command);
 
-    void delete(Long fixZoneId);
+    void delete(Long userId, Long fixZoneId);
 
 }
