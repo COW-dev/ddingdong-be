@@ -4,6 +4,7 @@ import ddingdong.ddingdongBE.common.BaseEntity;
 import ddingdong.ddingdongBE.domain.form.entity.Form;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
+import java.util.Objects;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
@@ -77,5 +78,9 @@ public class FormApplication extends BaseEntity {
 
     public void updateNote(String note) {
         this.note = note;
+    }
+
+    public boolean isBelongTo(Long formId) {
+        return form != null && Objects.equals(form.getId(), formId);
     }
 }

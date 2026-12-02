@@ -10,6 +10,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -25,8 +29,23 @@ public class GeneralFormApplicationService implements FormApplicationService {
     }
 
     @Override
-    public List<FormApplication> getAllById(List<Long> applicationIds) {
-        return formApplicationRepository.findAllById(applicationIds);
+    public FormApplication getByIdAndFormId(Long applicationId, Long formId) {
+        return formApplicationRepository.findById(applicationId)
+                .filter(formApplication -> formApplication.isBelongTo(formId))
+                .orElseThrow(() -> createNotFoundException(applicationId));
+    }
+
+    @Override
+    public List<FormApplication> getAllByIdsAndFormId(List<Long> applicationIds, Long formId) {
+        Map<Long, FormApplication> formApplicationsById = formApplicationRepository.findAllById(applicationIds)
+                .stream()
+                .filter(formApplication -> formApplication.isBelongTo(formId))
+                .collect(Collectors.toMap(FormApplication::getId, Function.identity()));
+        return applicationIds.stream()
+                .distinct()
+                .map(applicationId -> Optional.ofNullable(formApplicationsById.get(applicationId))
+                        .orElseThrow(() -> createNotFoundException(applicationId)))
+                .toList();
     }
 
     @Override
@@ -44,10 +63,7 @@ public class GeneralFormApplicationService implements FormApplicationService {
         return formApplicationRepository.getAllByFormIdAndStatus(formId, status);
     }
 
-    @Override
-    public FormApplication getById(Long applicationId) {
-        return formApplicationRepository.findById(applicationId)
-                .orElseThrow(
-                        () -> new ResourceNotFound("주어진 id로 해당 지원자를 찾을 수 없습니다.:" + applicationId));
+    private ResourceNotFound createNotFoundException(Long applicationId) {
+        return new ResourceNotFound("주어진 id로 해당 지원자를 찾을 수 없습니다.:" + applicationId);
     }
 }

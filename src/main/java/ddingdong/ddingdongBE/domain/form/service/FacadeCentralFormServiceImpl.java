@@ -180,6 +180,9 @@ public class FacadeCentralFormServiceImpl implements FacadeCentralFormService {
     @Transactional
     public void registerApplicantAsMember(Long userId, Long formId, MemberRegisterMode mode) {
         Club club = clubService.getByUserId(userId);
+        Form form = formService.getById(formId);
+        validateEqualsClub(club, form);
+
         if (mode.isReplace()) {
             List<ClubMember> originClubMembers = List.copyOf(club.getClubMembers());
             club.removeAll(originClubMembers);
