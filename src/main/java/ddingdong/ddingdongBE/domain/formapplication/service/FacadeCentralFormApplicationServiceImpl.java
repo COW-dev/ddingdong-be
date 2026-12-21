@@ -11,6 +11,7 @@ import ddingdong.ddingdongBE.domain.form.entity.FormStatus;
 import ddingdong.ddingdongBE.domain.form.service.FormService;
 import ddingdong.ddingdongBE.domain.formapplication.entity.FormAnswer;
 import ddingdong.ddingdongBE.domain.formapplication.entity.FormApplication;
+import ddingdong.ddingdongBE.domain.formapplication.entity.FormApplicationSortType;
 import ddingdong.ddingdongBE.domain.formapplication.service.dto.command.UpdateFormApplicationNoteCommand;
 import ddingdong.ddingdongBE.domain.formapplication.service.dto.command.UpdateFormApplicationStatusCommand;
 import ddingdong.ddingdongBE.domain.formapplication.service.dto.query.FormApplicationQuery;
@@ -43,11 +44,11 @@ public class FacadeCentralFormApplicationServiceImpl implements
     private final AnalyticsEventPublisher analyticsEventPublisher;
 
     @Override
-    public MyAllFormApplicationsQuery getAllFormApplication(Long formId, User user) {
+    public MyAllFormApplicationsQuery getAllFormApplication(Long formId, FormApplicationSortType sortType, User user) {
         Club club = clubService.getByUserId(user.getId());
         Form form = formService.getById(formId);
         validateAuthority(club, form);
-        List<FormApplication> formApplications = formApplicationService.getAllByForm(form);
+        List<FormApplication> formApplications = formApplicationService.getAllByForm(form, sortType);
         FormStatus formStatus = form.getFormStatus(LocalDate.now());
         if (formApplications == null) {
             return MyAllFormApplicationsQuery.createEmpty(form, formStatus.getDescription());

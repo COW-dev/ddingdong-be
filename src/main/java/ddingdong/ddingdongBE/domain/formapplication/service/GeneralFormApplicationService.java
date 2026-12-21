@@ -3,6 +3,7 @@ package ddingdong.ddingdongBE.domain.formapplication.service;
 import ddingdong.ddingdongBE.common.exception.PersistenceException.ResourceNotFound;
 import ddingdong.ddingdongBE.domain.form.entity.Form;
 import ddingdong.ddingdongBE.domain.formapplication.entity.FormApplication;
+import ddingdong.ddingdongBE.domain.formapplication.entity.FormApplicationSortType;
 import ddingdong.ddingdongBE.domain.formapplication.entity.FormApplicationStatus;
 import ddingdong.ddingdongBE.domain.formapplication.repository.FormApplicationRepository;
 import lombok.RequiredArgsConstructor;
@@ -54,8 +55,8 @@ public class GeneralFormApplicationService implements FormApplicationService {
     }
 
     @Override
-    public List<FormApplication> getAllByForm(Form form) {
-        return formApplicationRepository.findAllByForm(form);
+    public List<FormApplication> getAllByForm(Form form, FormApplicationSortType sortType) {
+        return formApplicationRepository.findAllByForm(form, sortType.getSort());
     }
 
     @Override

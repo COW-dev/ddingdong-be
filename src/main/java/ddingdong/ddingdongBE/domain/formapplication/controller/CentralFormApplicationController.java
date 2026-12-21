@@ -4,6 +4,7 @@ import ddingdong.ddingdongBE.auth.PrincipalDetails;
 import ddingdong.ddingdongBE.domain.formapplication.controller.dto.request.UpdateFormApplicationNoteRequest;
 import ddingdong.ddingdongBE.domain.formapplication.controller.dto.request.UpdateFormApplicationStatusRequest;
 import ddingdong.ddingdongBE.domain.formapplication.controller.dto.response.FormApplicationResponse;
+import ddingdong.ddingdongBE.domain.formapplication.entity.FormApplicationSortType;
 import ddingdong.ddingdongBE.domain.formapplication.service.FacadeCentralFormApplicationService;
 import ddingdong.ddingdongBE.domain.formapplication.api.CentralFormApplicationApi;
 import ddingdong.ddingdongBE.domain.formapplication.controller.dto.response.MyAllFormApplicationsResponse;
@@ -20,11 +21,11 @@ public class CentralFormApplicationController implements CentralFormApplicationA
     private final FacadeCentralFormApplicationService facadeCentralFormApplicationService;
 
     @Override
-    public MyAllFormApplicationsResponse getAllFormApplication(Long formId,
+    public MyAllFormApplicationsResponse getAllFormApplication(Long formId, FormApplicationSortType sort,
             PrincipalDetails principalDetails) {
         User user = principalDetails.getUser();
         MyAllFormApplicationsQuery query = facadeCentralFormApplicationService.getAllFormApplication(
-                formId, user);
+                formId, sort, user);
         return MyAllFormApplicationsResponse.from(query);
     }
 
