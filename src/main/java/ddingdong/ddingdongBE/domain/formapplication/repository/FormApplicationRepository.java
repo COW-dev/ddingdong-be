@@ -7,6 +7,7 @@ import ddingdong.ddingdongBE.domain.formapplication.repository.dto.DepartmentInf
 import ddingdong.ddingdongBE.domain.formapplication.repository.dto.RecentFormInfo;
 import java.time.LocalDate;
 import java.util.List;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -61,7 +62,7 @@ public interface FormApplicationRepository extends JpaRepository<FormApplication
             """)
     List<FormApplication> findAllFinalPassedByFormId(@Param("formId") Long formId);
 
-    List<FormApplication> findAllByForm(Form form);
+    List<FormApplication> findAllByForm(Form form, Sort sort);
 
     List<FormApplication> getAllByFormIdAndStatus(Long formId, FormApplicationStatus status);
 }
